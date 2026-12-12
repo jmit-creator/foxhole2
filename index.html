@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проверка рядового</title>
+<meta name="claude:search" content="Страница в стиле военной игры Foxhole: нужно ввести ник, выбрать свой ранг (Colonial или Warden), подождать три секунды проверки и увидеть большой красный штамп «ТЫ БУЩЕННЫЙ». Шуточная проверка данных. Трафаретный шрифт, хаки и оливковые цвета.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&family=Special+Elite&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root {
+    --bg: #cfc8a8; --bg-edge: #8f8a6c; --fg: #2a2a1e;
+    --btn: #6b6b3e; --btn-hi: #8a8a52; --btn-shadow: #35351c; --btn-text: #e8e2c0;
+    --stamp: #9c2f1f; --hazard-a: #d8a722; --hazard-b: #26261a;
+    --panel: rgba(255,255,255,.28);
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #34342a; --bg-edge: #15150f; --fg: #cfc9a8;
+      --btn: #5d5d35; --btn-hi: #7a7a48; --btn-shadow: #22220f; --btn-text: #e8e2c0;
+      --stamp: #d4512f; --hazard-a: #c9981c; --hazard-b: #14140d; --panel: rgba(0,0,0,.25);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #34342a; --bg-edge: #15150f; --fg: #cfc9a8;
+    --btn: #5d5d35; --btn-hi: #7a7a48; --btn-shadow: #22220f; --btn-text: #e8e2c0;
+    --stamp: #d4512f; --hazard-a: #c9981c; --hazard-b: #14140d; --panel: rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"),
+      radial-gradient(ellipse at center, var(--bg) 35%, var(--bg-edge) 100%);
+    background-attachment: fixed;
+    color: var(--fg);
+    font-family: "Special Elite", "Courier New", ui-monospace, monospace;
+    overflow-x: hidden;
+  }
+  main {
+    min-height: 100%; box-sizing: border-box; padding: 1.2rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.4rem; text-align: center;
+  }
+  .stencil, h1, button, .tag {
+    font-family: "Stardos Stencil", Impact, "Arial Narrow", sans-serif; text-transform: uppercase;
+  }
+  .tag {
+    letter-spacing: .25em; font-size: .85rem; opacity: .75;
+    border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; padding: .3rem .8rem;
+  }
+  h1 { margin: 0; font-size: clamp(1.4rem, 6vw, 2rem); letter-spacing: .1em; }
+  .screen { display: none; width: min(100%, 560px); flex-direction: column; align-items: center; gap: 1.2rem; }
+  .screen.on { display: flex; }
+  .plate {
+    width: 100%; box-sizing: border-box; padding: 1.2rem; background: var(--panel);
+    border: 3px solid var(--fg); border-radius: 4px; box-shadow: 6px 6px 0 var(--btn-shadow);
+  }
+  input {
+    width: 100%; box-sizing: border-box; padding: .8rem 1rem; font: inherit; font-size: 1.3rem; text-align: center;
+    background: rgba(0,0,0,.12); color: var(--fg); border: 3px solid var(--fg); border-radius: 4px; outline: none;
+  }
+  input:focus { border-color: var(--stamp); }
+  input::placeholder { color: var(--fg); opacity: .5; }
+  .go, .rank, .fac {
+    border: 3px solid var(--btn-shadow); border-radius: 4px; cursor: pointer; color: var(--btn-text);
+    background: linear-gradient(var(--btn-hi), var(--btn)); letter-spacing: .08em;
+    box-shadow: 0 5px 0 var(--btn-shadow); transition: transform .08s, box-shadow .08s;
+  }
+  .go { padding: .8rem 2rem; font-size: 1.3rem; }
+  .go:active, .rank:active, .fac:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-shadow); }
+  .go:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
+  .facs { display: flex; gap: .6rem; width: 100%; }
+  .fac { flex: 1; padding: .6rem; font-size: 1rem; opacity: .6; }
+  .fac[aria-pressed="true"] { opacity: 1; border-color: var(--stamp); }
+  .ranks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; width: 100%; }
+  .rank { padding: .5rem .4rem; font-size: .85rem; line-height: 1.15; }
+  .rank b { display: block; font-size: .7rem; opacity: .75; letter-spacing: .15em; }
+  .who { font-size: 1.1rem; word-break: break-all; }
+  .bar { width: min(80vw, 320px); height: 16px; border: 3px solid var(--fg); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--hazard-a) 0 10px, var(--hazard-b) 10px 20px); }
+  .run .bar i { width: 100%; transition: width 3s linear; }
+  .dots::after { content: ""; animation: d 1s steps(4) infinite; }
+  @keyframes d { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  .stamp {
+    font-family: "Stardos Stencil", Impact, "Arial Narrow", sans-serif; text-transform: uppercase; font-weight: 700;
+    font-size: clamp(2.6rem, 13vw, 5rem); line-height: 1; letter-spacing: .06em;
+    color: var(--stamp); border: 8px solid var(--stamp); border-radius: 8px; padding: .3rem 1rem;
+    transform: rotate(-5deg); animation: stamp .2s ease-out;
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 2.1'/></filter><rect width='120' height='120' filter='url(%23m)'/></svg>");
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 2.1'/></filter><rect width='120' height='120' filter='url(%23m)'/></svg>");
+  }
+  @keyframes stamp { from { transform: rotate(-5deg) scale(2.4); opacity: 0; } to { transform: rotate(-5deg) scale(1); opacity: 1; } }
+  .again { background: none; border: none; color: var(--fg); opacity: .6; text-decoration: underline; cursor: pointer; font-size: .95rem; }
+  @media (prefers-reduced-motion: reduce) { .stamp, .dots::after { animation: none; } .go, .rank, .fac { transition: none; } .run .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">ПОЛЕВОЙ ШТАБ · ОТДЕЛ КАДРОВ</div>
+
+  <section class="screen on" id="s1">
+    <h1>Назовите свой ник</h1>
+    <div class="plate">
+      <input id="nick" type="text" maxlength="24" placeholder="Ваш ник в игре" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ник">
+    </div>
+    <button class="go" id="next" type="button" disabled>Далее</button>
+  </section>
+
+  <section class="screen" id="s2">
+    <h1>Выберите свой ранг</h1>
+    <div class="facs">
+      <button class="fac" type="button" data-f="w" aria-pressed="true">Warden</button>
+      <button class="fac" type="button" data-f="c" aria-pressed="false">Colonial</button>
+    </div>
+    <div class="ranks" id="ranks"></div>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="who" id="who"></div>
+    <h1>Ожидайте, проверяем данные<span class="dots"></span></h1>
+    <div class="bar"><i></i></div>
+  </section>
+
+  <section class="screen" id="s4">
+    <div class="who" id="who2"></div>
+    <div class="stamp">Ты бущенный</div>
+    <button class="again" id="again" type="button">Начать заново</button>
+  </section>
+</main>
+<script>
+  var RANKS = {
+    w: [["Rec","Recruit"],["Pte","Private"],["Tpr","Trooper"],["LCpl","Lance Corporal"],["Cpl","Corporal"],["Sgt","Sergeant"],["QM","Quartermaster"],["CSgt","Company Sergeant"],["Bn QM","Battalion Quartermaster"],["Bn Maj","Battalion Major"],["2Lt","Second Lieutenant"],["Lt","Lieutenant"],["Capt","Captain"],["Cmdt","Commandant"],["Lt Col","Lieutenant-Colonel"],["Col","Colonel"],["Brig Gen","Brigadier General"],["Maj Gen","Major-General"],["Lt Gen","Lieutenant-General"],["Gen","General"],["HAND","The Archon's Hand"]],
+    c: [["Rec","Recruit"],["Hop","Hoplite"],["Leg","Legionary"],["WOf","Watch Officer"],["Sig","Signifier"],["Cen-Dep","Centurion-Deputy"],["Vex","Vexillarius"],["LSgt","Legion-Sergeant"],["LMaj","Legion-Major"],["Cen","Centurion"],["Pre-Dep","Prefect-Deputy"],["Cen Prm","Centurion Prime"],["Pre","Prefect"],["Pre Prm","Prefectus Prime"],["Strt","Strategos"],["Opt","Optio"],["Prae","Praetor"],["Lgt","Legatus"],["Lgt Prm","Legatus Prime"],["PLM","Polemarch"],["SWORD","Sword of Maro"]]
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var nick = '', timer = null, faction = 'w';
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+  }
+  function renderRanks() {
+    var box = $('ranks'); box.innerHTML = '';
+    RANKS[faction].forEach(function (r, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rank';
+      var n = document.createElement('b'); n.textContent = (i + 1) + ' · ' + r[0];
+      b.appendChild(n); b.appendChild(document.createTextNode(r[1]));
+      b.addEventListener('click', function () { check(r[1]); });
+      box.appendChild(b);
+    });
+  }
+  function goNext() {
+    nick = $('nick').value.trim();
+    if (!nick) return;
+    renderRanks(); show('s2'); window.scrollTo(0, 0);
+  }
+  function check(rankName) {
+    var line = nick + ' · ' + rankName;
+    $('who').textContent = line; $('who2').textContent = line;
+    show('s3');
+    var s3 = $('s3'); s3.classList.remove('run'); void s3.offsetWidth; s3.classList.add('run');
+    clearTimeout(timer);
+    timer = setTimeout(function () { show('s4'); }, 3000);
+  }
+  $('nick').addEventListener('input', function () { $('next').disabled = !this.value.trim(); });
+  $('nick').addEventListener('keydown', function (e) { if (e.key === 'Enter') goNext(); });
+  $('next').addEventListener('click', goNext);
+  document.querySelectorAll('.fac').forEach(function (b) {
+    b.addEventListener('click', function () {
+      faction = b.dataset.f;
+      document.querySelectorAll('.fac').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderRanks();
+    });
+  });
+  $('again').addEventListener('click', function () {
+    $('nick').value = ''; $('next').disabled = true; $('s3').classList.remove('run'); show('s1'); $('nick').focus();
+  });
+</script>
+</body>
+</html>
